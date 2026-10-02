@@ -84,7 +84,7 @@ export function MealFilters({ value, onChange, onSubmit, loading, disabledReason
         </label>
 
         <div>
-          <span className="block text-sm font-medium text-stone-700">Craving</span>
+          <span className="block text-sm font-medium text-stone-700">Feel like eating</span>
           <div className="mt-1 flex flex-wrap gap-2">
             {CRAVINGS.map((c) => {
               const selected = value.craving === c.value;

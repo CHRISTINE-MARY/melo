@@ -5,6 +5,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { AuthRedirect } from "@/components/layout/AuthRedirect";
 import { NutritionProvider } from "@/hooks/useNutrition";
 import { PantryProvider } from "@/hooks/usePantry";
+import { RecipeSessionProvider } from "@/hooks/useRecipeSession";
 
 /** Authenticated area: requires a session and a completed profile. */
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -12,7 +13,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <AuthRedirect allow={["ready"]}>
       <NutritionProvider>
         <PantryProvider>
-          <AppShell>{children}</AppShell>
+          <RecipeSessionProvider>
+            <AppShell>{children}</AppShell>
+          </RecipeSessionProvider>
         </PantryProvider>
       </NutritionProvider>
     </AuthRedirect>

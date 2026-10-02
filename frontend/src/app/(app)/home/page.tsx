@@ -1,38 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Card, SectionHeader } from "@/components/common/Card";
 import { ErrorMessage } from "@/components/common/ErrorMessage";
 import { Spinner } from "@/components/common/Spinner";
 import { NutritionSummary } from "@/components/nutrition/NutritionSummary";
 import { PantryRequirementBanner } from "@/components/pantry/PantryRequirementBanner";
-import { DEFAULT_FILTERS, MealFilters, type MealFilterState } from "@/components/recipes/MealFilters";
+import { MealFilters } from "@/components/recipes/MealFilters";
 import { MealResult } from "@/components/recipes/MealResult";
 import { useAuth } from "@/hooks/useAuth";
 import { usePantry } from "@/hooks/usePantry";
-import { ApiError, generateRecipes } from "@/lib/api";
+import { useRecipeSession } from "@/hooks/useRecipeSession";
 import { greeting } from "@/lib/format";
-import type { GenerateRecipesResponse, RecipeFilters } from "@/types/api";
-
-function toRequest(f: MealFilterState): RecipeFilters {
-  return {
-    meal: f.meal!,
-    cuisine: f.cuisine && f.cuisine !== "Any" ? f.cuisine : undefined,
-    lowWork: f.lowWork,
-    nonVeg: f.nonVeg,
-    craving: f.craving || undefined,
-  };
-}
-
-function generationError(err: unknown): string {
-  if (err instanceof ApiError) {
-    if (err.status === 0 || err.status === 401) return err.message;
-    if (err.status >= 500) return "We couldn't generate recipes right now. Try again.";
-    return err.message; // 400s: insufficient pantry, no non-veg ingredient, etc.
-  }
-  return "We couldn't generate recipes right now. Try again.";
-}
 
 function PantrySummary() {
   const { mainIngredients, essentials, loading, error, refresh } = usePantry();
@@ -82,33 +62,12 @@ function PantrySummary() {
 export default function HomePage() {
   const { customer } = useAuth();
   const { insufficient } = usePantry();
-  const [filters, setFilters] = useState<MealFilterState>(DEFAULT_FILTERS);
-  const [request, setRequest] = useState<RecipeFilters | null>(null);
-  const [result, setResult] = useState<GenerateRecipesResponse | null>(null);
-  const [generating, setGenerating] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { filters, setFilters, request, result, generating, error, generate, startOver } = useRecipeSession();
   const sectionRef = useRef<HTMLElement>(null);
 
-  async function generate() {
-    if (!filters.meal) return;
-    const req = toRequest(filters);
-    setGenerating(true);
-    setError(null);
-    try {
-      const res = await generateRecipes(req);
-      setRequest(req);
-      setResult(res);
-      sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    } catch (err) {
-      setError(generationError(err));
-    } finally {
-      setGenerating(false);
-    }
-  }
-
-  function startOver() {
-    setResult(null);
-    setRequest(null);
+  async function onGenerate() {
+    const ready = await generate();
+    if (ready) sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   const firstName = customer?.name?.split(" ")[0];
@@ -144,7 +103,7 @@ export default function HomePage() {
 
       <section ref={sectionRef} className="scroll-mt-20">
         {result && request ? (
-          <MealResult filters={request} result={result} onResultChange={setResult} onStartOver={startOver} />
+          <MealResult filters={request} result={result} onStartOver={startOver} />
         ) : (
           <Card className="p-5 sm:p-6">
             <h2 className="text-xl font-semibold text-stone-900">What are you eating?</h2>
@@ -154,11 +113,11 @@ export default function HomePage() {
               <MealFilters
                 value={filters}
                 onChange={setFilters}
-                onSubmit={generate}
+                onSubmit={onGenerate}
                 loading={generating}
                 disabledReason={insufficient ? "Add more to your pantry first" : null}
               />
-              {error && <ErrorMessage error={error} title="Couldn't find recipes" onRetry={generate} />}
+              {error && <ErrorMessage error={error} title="Couldn't find recipes" onRetry={onGenerate} />}
             </div>
           </Card>
         )}

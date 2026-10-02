@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/common/Button";
 import { Badge, Card } from "@/components/common/Card";
-import { useToast } from "@/components/common/Toast";
-import { changeRecipe } from "@/lib/api";
+import { useRecipeSession } from "@/hooks/useRecipeSession";
 import { MEAL_TYPES, SLOT_LABELS, isFullMeal, nutrientMeta, sumDishNutrition } from "@/lib/format";
 import type { Dish, DishSlot, GenerateRecipesResponse, RecipeFilters } from "@/types/api";
 import { RecipeCard } from "./RecipeCard";
@@ -18,13 +17,11 @@ const SLOT_ORDER: DishSlot[] = ["main", "side_1", "side_2", "snack", "dessert"];
 interface Props {
   filters: RecipeFilters;
   result: GenerateRecipesResponse;
-  onResultChange: (next: GenerateRecipesResponse) => void;
   onStartOver: () => void;
 }
 
-export function MealResult({ filters, result, onResultChange, onStartOver }: Props) {
-  const toast = useToast();
-  const [changing, setChanging] = useState<DishSlot | null>(null);
+export function MealResult({ filters, result, onStartOver }: Props) {
+  const { changing, changeDish } = useRecipeSession();
   const [savedSlots, setSavedSlots] = useState<Set<DishSlot>>(new Set());
 
   const dishes = [...result.dishes].sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot));
@@ -34,31 +31,13 @@ export function MealResult({ filters, result, onResultChange, onStartOver }: Pro
   const featured = result.top10.slice(0, 3).map((i) => i.name);
 
   async function change(dish: Dish) {
-    setChanging(dish.slot);
-    try {
-      const res = await changeRecipe({
-        ...filters,
-        changedSlot: dish.slot,
-        changedRecipe: { name: dish.name, slot: dish.slot },
-        currentRecipes: result.dishes.map((d) => ({ slot: d.slot, name: d.name })),
-      });
-      const replacement = res.dishes.find((d) => d.slot === dish.slot);
-      if (!replacement) throw new Error("We couldn't find a replacement recipe. Try again.");
-      // Only swap the changed slot; the other cards stay exactly as they were.
-      onResultChange({
-        ...result,
-        dishes: result.dishes.map((d) => (d.slot === dish.slot ? replacement : d)),
-      });
-      setSavedSlots((s) => {
-        const next = new Set(s);
-        next.delete(dish.slot);
-        return next;
-      });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Couldn't change this recipe.");
-    } finally {
-      setChanging(null);
-    }
+    const replaced = await changeDish(dish);
+    if (!replaced) return;
+    setSavedSlots((s) => {
+      const next = new Set(s);
+      next.delete(dish.slot);
+      return next;
+    });
   }
 
   const total = sumDishNutrition(dishes.map((d) => d.nutrition));

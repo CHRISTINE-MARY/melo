@@ -10,7 +10,11 @@ export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
           <path d="M9 8c0-2 1-3 3-4M13 8c0-1.5.8-2.5 2-3" />
         </svg>
       </span>
-      <span className={`font-semibold tracking-tight text-[#0f6e56] ${size === "lg" ? "text-2xl" : "text-lg"}`}>melo</span>
+      <span
+        className={`font-logo leading-none font-semibold text-[#0f6e56] ${size === "lg" ? "text-[2rem]" : "text-2xl"}`}
+      >
+        melo
+      </span>
     </span>
   );
 }

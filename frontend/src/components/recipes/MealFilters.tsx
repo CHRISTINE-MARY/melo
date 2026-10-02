@@ -136,6 +136,9 @@ export function MealFilters({ value, onChange, onSubmit, loading, disabledReason
         <Button type="submit" size="lg" loading={loading} loadingText="Finding the best meal for you..." disabled={!value.meal || !!disabledReason}>
           Find recipes
         </Button>
+        {loading && (
+          <p className="text-sm text-amber-800">This can take 2–3 minutes. You can leave this page and come back.</p>
+        )}
         {!value.meal && !loading && <span className="text-sm text-stone-500">Pick a meal to get started</span>}
         {value.meal && disabledReason && <span className="text-sm text-amber-700">{disabledReason}</span>}
       </div>

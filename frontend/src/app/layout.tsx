@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "melo — cook with what you have",
+  title: "melo",
   description: "Meal ideas from your own pantry, with nutrition tracking for today and this week.",
 };
 

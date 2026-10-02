@@ -10,10 +10,13 @@ const TEN_MINUTES_MS = 10 * 60 * 1000;
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 function cookieBase() {
+  const production = process.env.NODE_ENV === "production";
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
+    secure: production,
+    // Frontend and API are different sites in production, so Lax cookies are
+    // not sent on credentialed fetch calls after the Google redirect.
+    sameSite: production ? ("none" as const) : ("lax" as const),
     path: "/",
   };
 }

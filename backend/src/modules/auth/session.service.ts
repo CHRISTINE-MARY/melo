@@ -4,9 +4,9 @@ import type { GoogleProfile } from "./google-oauth";
 
 function authClient() {
   const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) {
-    throw new Error("SUPABASE_URL and a Supabase key are required to issue sessions");
+    throw new Error("SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are required to issue sessions");
   }
   return createClient(url, key, {
     global: {

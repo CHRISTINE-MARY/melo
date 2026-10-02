@@ -111,10 +111,10 @@ function getAllowedIngredients(
   );
 }
 
-function forceNonVegIntoTop10(
-  sorted: PantryItem[],
-  top10: PantryItem[]
-) {
+function forceNonVegIntoTop10<T extends PantryItem>(
+  sorted: T[],
+  top10: T[]
+): T[] {
   const hasNonVeg = top10.some(
     (item) =>
       item.foodType ===

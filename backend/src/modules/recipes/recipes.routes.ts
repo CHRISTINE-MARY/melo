@@ -283,9 +283,20 @@ recipesRouter.post(
     res
   ) => {
     try {
+      const recipeId = req.params.recipeId;
+      const id = Array.isArray(recipeId)
+        ? recipeId[0]
+        : recipeId;
+
+      if (!id) {
+        return res.status(400).json({
+          message: "Recipe id is required",
+        });
+      }
+
       const result = await markRecipeHad(
         req.user!.id,
-        req.params.recipeId
+        id
       );
 
       return res.json(result);

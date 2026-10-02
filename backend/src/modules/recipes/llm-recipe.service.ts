@@ -176,6 +176,27 @@ RULES:
       : `Create exactly 1 ${meal} dish.`
   }
 
+SLOT ROLES:
+${
+  wholeMeal
+    ? `The meal is one plate from one cuisine, not three unrelated dishes.
+
+main MUST be the main course: the substantial dish a restaurant of this cuisine would serve as the entree. It carries most of the meal. Examples of a valid main: curry, biryani, pulao, dal when it is the center of the meal, stew, roast, grilled protein with its sauce, pasta, risotto, noodle plate, rice-and-protein plate, dosa or idli meal, tacos, or a composed regional plate.
+
+main MUST NOT be a starter, appetizer, snack, soup-as-first-course, salad, bread, plain rice, papad, pickle, chutney, raita, dip, pakora, samosa, spring roll, bruschetta, fries, or any small accompaniment. Do not rename one of those and place it in the main slot.
+
+side_1 and side_2 MUST be accompaniments that belong next to that main in this cuisine: bread, rice, a simple vegetable, raita, salad, dal when the main is already a curry or biryani, chutney, or a small sabzi. A side must not be a second main course, and it must not be a starter pretending to be a side.`
+    : `This single dish is a ${meal}. It must be a dish that this cuisine actually serves as a ${meal}, not a starter or a side dish relabeled as one.`
+}
+
+CUISINE AUTHENTICITY:
+The requested cuisine is ${cuisine || "one cuisine you choose and use for every dish"}.
+Every dish name, method, and flavor combination must be a real dish people from that cuisine would recognize.
+Do not return a generic fry, stir-fry, salad, or fusion and attach the cuisine name to it.
+Use that cuisine's usual meal structure. Indian mains are curries, rice meals, or tiffin dishes, with bread, rice, raita, or poriyal as sides. Italian mains are pasta, risotto, or a secondi, not an antipasto. Chinese and Thai mains are noodle, rice, or sauced plates, not dumplings or a lone soup. Apply the same standard to every other cuisine.
+If a canonical ingredient is missing, choose a different authentic dish of that same cuisine that the pantry can make. Do not invent ingredients, and do not invent a new dish.
+Set the cuisine field of every dish to ${cuisine ? `"${cuisine}"` : "the one cuisine you chose"}.
+
 9. ${
     nonVeg
       ? "At least one dish MUST contain a non-vegetarian ingredient."
@@ -218,7 +239,7 @@ ${
     model: process.env.OPENROUTER_MODEL || "openai/gpt-4o" || "gpt-5.5",
 
     instructions:
-      "Generate recipes exactly according to the user's available pantry and constraints.",
+      "Generate pantry-valid recipes. The main slot must be a real main course of the requested cuisine, never a starter or side. Side slots must be accompaniments. Keep every dish authentic to that cuisine.",
 
     input: prompt,
 
@@ -334,6 +355,11 @@ RULES:
 2. The replacement must use slot:
 ${changedSlot}
 
+The slot role is strict.
+If the slot is main, return the main course of this cuisine: a curry, rice meal, stew, pasta, noodle plate, roast, or the regional centerpiece. Never return a starter, appetizer, snack, soup, salad, bread, plain rice, papad, pickle, chutney, raita, dip, or other accompaniment in the main slot.
+If the slot is side_1 or side_2, return only an accompaniment that belongs beside the existing main. Do not return a second main course or a starter.
+The dish must be a real, recognizable recipe of ${cuisine || "one coherent cuisine"}, using that cuisine's usual ingredients and method. Do not rename a generic dish with the cuisine. If a canonical ingredient is missing, pick another authentic dish of that cuisine that the pantry can make.
+
 3. Do not repeat any recipe name already listed.
 
 4. Use ONLY ingredient IDs from the supplied
@@ -370,7 +396,7 @@ ${
     model: process.env.OPENROUTER_MODEL || "openai/gpt-4o" || "gpt-5.5",
 
     instructions:
-      "Replace exactly one recipe while obeying the supplied pantry constraints.",
+      "Replace one dish. If the slot is main, return a real main course of the requested cuisine, never a starter or side. If the slot is a side, return an accompaniment, not another main. Keep it authentic to that cuisine.",
 
     input: prompt,
 

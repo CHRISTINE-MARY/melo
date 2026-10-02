@@ -17,6 +17,22 @@ function authClient() {
   });
 }
 
+function sessionClient() {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) {
+    throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required to issue sessions");
+  }
+  return createClient(url, key, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      flowType: "implicit",
+    },
+  });
+}
+
 function isDuplicateUser(error: { message?: string; code?: string }) {
   const code = error.code ?? "";
   const message = (error.message ?? "").toLowerCase();
@@ -76,10 +92,24 @@ async function sessionFromVerifiedEmail(profile: GoogleProfile): Promise<Session
     });
   }
 
-  const hashedToken = link.data?.properties?.hashed_token;
+  const properties = link.data?.properties;
   const user = link.data?.user;
-  if (link.error || !hashedToken || !user) {
+  if (link.error || !properties?.email_otp || !user) {
     throw link.error ?? new Error("Could not create a sign-in session");
+  }
+
+  const otpType =
+    properties.verification_type === "signup" || properties.verification_type === "invite"
+      ? properties.verification_type
+      : "magiclink";
+
+  const verified = await sessionClient().auth.verifyOtp({
+    email: profile.email,
+    token: properties.email_otp,
+    type: otpType,
+  });
+  if (verified.error || !verified.data.session) {
+    throw verified.error ?? new Error("Could not verify the sign-in session");
   }
 
   const updated = await supabaseAdmin.auth.admin.updateUserById(user.id, {
@@ -89,13 +119,6 @@ async function sessionFromVerifiedEmail(profile: GoogleProfile): Promise<Session
     console.error("Could not refresh Google profile metadata:", updated.error.message);
   }
 
-  const verified = await authClient().auth.verifyOtp({
-    type: "magiclink",
-    token_hash: hashedToken,
-  });
-  if (verified.error || !verified.data.session) {
-    throw verified.error ?? new Error("Could not verify the sign-in session");
-  }
   return verified.data.session;
 }
 

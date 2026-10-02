@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  /* Warm paper and cocoa, in place of cool stone. */
+  --color-stone-50: #f7f1e6;
+  --color-stone-100: #efe4d2;
+  --color-stone-200: #e3d2b6;
+  --color-stone-300: #d2bb98;
+  --color-stone-400: #b89572;
+  --color-stone-500: #94755a;
+  --color-stone-600: #755c46;
+  --color-stone-700: #5c4838;
+  --color-stone-800: #423429;
+  --color-stone-900: #2c231c;
+  --color-stone-950: #1a1511;
+
+  /* Terracotta, so existing accent classes read as warm spice. */
+  --color-emerald-50: #fbf4ec;
+  --color-emerald-100: #f6e4d0;
+  --color-emerald-200: #ecc9a4;
+  --color-emerald-300: #dfa56d;
+  --color-emerald-400: #d18444;
+  --color-emerald-500: #c46a2d;
+  --color-emerald-600: #b4531e;
+  --color-emerald-700: #933f18;
+  --color-emerald-800: #743216;
+  --color-emerald-900: #5c2814;
+  --color-emerald-950: #3a160b;
+}
+
+:root {
+  color-scheme: light;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+body {
+  background-color: var(--color-stone-50);
+  color: var(--color-stone-900);
+  background-image:
+    radial-gradient(ellipse 70% 45% at 0% -10%, rgba(196, 106, 45, 0.12), transparent 55%),
+    radial-gradient(ellipse 50% 35% at 100% 0%, rgba(232, 176, 92, 0.16), transparent 50%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 8c1.4 4 4.6 7.2 8.6 8.6-4 1.4-7.2 4.6-8.6 8.6-1.4-4-4.6-7.2-8.6-8.6C19.4 15.2 22.6 12 24 8z' fill='%23c46a2d' fill-opacity='0.045'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+}
+
+/* Soft gold and green washes, the same colors as the login panel. */
+.glow-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(48px);
+  animation: wash-drift 18s linear infinite;
+}
+
+.glow-orb-gold {
+  top: -8%;
+  left: -8%;
+  width: min(26rem, 78vw);
+  height: min(26rem, 78vw);
+  background: radial-gradient(circle, rgba(253, 230, 138, 0.55), transparent 68%);
+}
+
+.glow-orb-green {
+  right: -12%;
+  bottom: 6%;
+  width: min(32rem, 90vw);
+  height: min(32rem, 90vw);
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.38), transparent 68%);
+  animation-duration: 24s;
+  animation-direction: reverse;
+}
+
+.kitchen-panel {
+  background-color: #0f6e56;
+  background-image:
+    radial-gradient(circle at 30% 20%, rgba(253, 230, 138, 0.4), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.65), transparent 50%);
+}
+
+.kitchen-panel::before {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  background: radial-gradient(circle at 70% 30%, rgba(253, 230, 138, 0.35), transparent 42%);
+  animation: wash-drift 18s linear infinite;
+}
+
+.page-enter {
+  animation: rise-in 320ms var(--ease-out) both;
+}
+
+.float-tile {
+  animation: tile-bob 5.5s var(--ease-in-out) infinite;
+}
+
+dialog[open] {
+  animation: dialog-in 220ms var(--ease-out);
+}
+
+dialog::backdrop {
+  animation: fade-in 200ms ease-out;
+}
+
+@keyframes wash-drift {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(2.5%, -2%, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes tile-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-orb,
+  .page-enter,
+  .float-tile,
+  .kitchen-panel::before,
+  dialog[open],
+  dialog::backdrop {
+    animation: none;
+  }
+}
+
+/* Hide the native search clear button so our spinner sits cleanly */
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}

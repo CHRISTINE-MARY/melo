@@ -1,0 +1,2 @@
+ALTER TABLE recipes
+ADD COLUMN hadthis BOOLEAN NOT NULL DEFAULT false;

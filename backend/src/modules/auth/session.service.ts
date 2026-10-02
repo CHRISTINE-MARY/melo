@@ -9,26 +9,13 @@ function authClient() {
     throw new Error("SUPABASE_URL and a Supabase key are required to issue sessions");
   }
   return createClient(url, key, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
+    global: {
+      fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(12_000) }),
     },
-  });
-}
-
-function sessionClient() {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) {
-    throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required to issue sessions");
-  }
-  return createClient(url, key, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,
-      flowType: "implicit",
     },
   });
 }
@@ -103,11 +90,26 @@ async function sessionFromVerifiedEmail(profile: GoogleProfile): Promise<Session
       ? properties.verification_type
       : "magiclink";
 
-  const verified = await sessionClient().auth.verifyOtp({
-    email: profile.email,
-    token: properties.email_otp,
-    type: otpType,
-  });
+  const client = authClient();
+  let verified = properties.hashed_token
+    ? await client.auth.verifyOtp({
+        token_hash: properties.hashed_token,
+        type: otpType,
+      })
+    : { data: { session: null, user: null }, error: null };
+
+  if ((verified.error || !verified.data.session) && properties.email_otp) {
+    console.error(
+      "Session token hash verify failed:",
+      verified.error?.message ?? "no session",
+    );
+    verified = await client.auth.verifyOtp({
+      email: profile.email,
+      token: properties.email_otp,
+      type: otpType,
+    });
+  }
+
   if (verified.error || !verified.data.session) {
     throw verified.error ?? new Error("Could not verify the sign-in session");
   }

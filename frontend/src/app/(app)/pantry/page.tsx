@@ -41,8 +41,8 @@ function MainIngredientsTab() {
   const sorted = [...mainIngredients].sort((a, b) => (a.ingredient!.name > b.ingredient!.name ? 1 : -1));
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card className="p-5">
+    <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <Card className="min-w-0 overflow-hidden p-5">
         <h2 className="mb-3 font-semibold text-stone-900">
           In your pantry <span className="font-normal text-stone-500">({mainIngredients.length})</span>
         </h2>
@@ -65,7 +65,7 @@ function MainIngredientsTab() {
           </ul>
         )}
       </Card>
-      <Card className="p-5">
+      <Card className="min-w-0 overflow-hidden p-5">
         <IngredientSearch />
       </Card>
     </div>
